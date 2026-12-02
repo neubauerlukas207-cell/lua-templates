@@ -1,0 +1,20 @@
+# LuaRocks / Lua instalace z CI akcí
+/.lua/
+/.luarocks/
+/lua_modules/
+*.rock
+*.src.rock
+
+# Výstupy testů
+luacov.*.out
+/out/
+
+# Editory a OS
+.idea/
+.vscode/
+.DS_Store
+
+# Tajné a lokální soubory
+.env
+.env.*
+.claude/settings.local.json
