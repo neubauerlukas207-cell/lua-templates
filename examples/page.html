@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}{{ shop | upper }} – {{ super() }}{% endblock %}
+
+{% block content %}
+  <h1>Ahoj, {{ user.name | default("návštěvníku") }}!</h1>
+  {# Komentář se do výstupu nedostane. #}
+  {% if user.admin %}
+  <p class="admin">Máte administrátorská práva.</p>
+  {% elif user.name %}
+  <p>Jste přihlášen.</p>
+  {% else %}
+  <p>Přihlaste se.</p>
+  {% endif %}
+
+  <ul>
+  {% for p in products | sort("price") %}
+    <li class="{{ loop.index is odd and 'odd' or 'even' }}">{{ loop.index }}. {{ p.name }} – {{ "%.2f" | format(p.price) }} Kč{% if p.tags %} ({{ p.tags | join(", ") }}){% endif %}</li>
+  {% else %}
+    <li>Žádné produkty.</li>
+  {% endfor %}
+  </ul>
+
+  <dl>
+  {% for key, value in params %}
+    <dt>{{ key }}</dt><dd>{{ value }}</dd>
+  {% endfor %}
+  </dl>
+
+  <p>Celkem {{ products | length }} produkty za {{ products | sum("price") | round }} Kč.</p>
+  <p>Poznámka: {{ note }}</p>
+{% endblock %}

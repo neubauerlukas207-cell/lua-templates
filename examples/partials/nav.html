@@ -1,0 +1,5 @@
+<nav>
+  {% for item in menu %}
+  <a href="{{ item.url }}"{% if item.url == active %} class="active"{% endif %}>{{ item.title }}</a>
+  {% endfor %}
+</nav>

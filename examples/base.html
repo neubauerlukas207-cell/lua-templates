@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Obchod{% endblock %}</title>
+</head>
+<body>
+  {% include "partials/nav.html" %}
+  <main>
+  {% block content %}{% endblock %}
+  </main>
+  <footer>{% block footer %}Vygenerováno šablonou{% endblock %}</footer>
+</body>
+</html>
