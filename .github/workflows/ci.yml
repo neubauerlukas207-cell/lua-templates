@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: leafo/gh-actions-lua@v13
+        with:
+          luaVersion: "5.4.9"
+
+      - uses: leafo/gh-actions-luarocks@v6
+        with:
+          luaRocksVersion: "3.13.0"
+
+      - name: Nástroje (busted, luacheck)
+        run: |
+          luarocks install busted 2.3.0-1
+          luarocks install luacheck 1.2.0-1
+
+      - name: luacheck
+        run: luacheck src bin spec
+
+      - name: Testy (busted)
+        run: busted --output=gtest
+
+      - name: Instalace přes LuaRocks
+        run: |
+          luarocks lint lua-templates-dev-1.rockspec
+          luarocks make lua-templates-dev-1.rockspec
+          cd "$RUNNER_TEMP"
+          test "$(lua -e 'io.write(require("tmpl").render("{{ a ~ (1 + 1) }}", { a = "x" }))')" = "x2"
+
+      - name: Smoke test CLI
+        run: |
+          set -euo pipefail
+          lua bin/render.lua examples/page.html examples/data.lua | tee out.html
+          grep -qF '<title>LAMPA &amp; SPOL. – Obchod</title>' out.html
+          grep -qF '<li class="odd">1. Žárovka E27 – 89.00 Kč</li>' out.html
+          grep -qF '&lt;script&gt;' out.html
+          ! grep -qF '<script>' out.html
+          # chyba v šabloně: nenulový návratový kód a číslo řádku
+          if lua bin/render.lua spec/fixtures/broken.html 2> err.txt; then exit 1; fi
+          cat err.txt
+          grep -qF "broken.html:3: unknown filter 'shout'" err.txt
+          # vygenerovaný Lua kód
+          lua bin/render.lua examples/page.html --lua | grep -qF 'local function _root'
