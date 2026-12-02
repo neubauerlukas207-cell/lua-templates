@@ -167,6 +167,10 @@ describe("strict mode", function()
     assert.are.equal("Ada", tmpl.render(src, { user = { name = "Ada" } }, strict))
   end)
 
+  it("lets the default filter handle undefined variables", function()
+    assert.are.equal("anon", tmpl.render("{{ user | default('anon') }}", {}, strict))
+  end)
+
   it("renders defined values normally, including false", function()
     assert.are.equal("false 0", tmpl.render("{{ f }} {{ z }}", { f = false, z = 0 }, strict))
   end)

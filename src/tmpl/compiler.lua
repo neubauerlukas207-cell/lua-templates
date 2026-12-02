@@ -50,6 +50,8 @@ local ARITH = { ["+"] = true, ["-"] = true, ["*"] = true, ["/"] = true, ["%"] = 
 local ORDER = { ["<"] = true, [">"] = true, ["<="] = true, [">="] = true }
 -- tests that must not fail on undefined names in strict mode
 local LENIENT_TESTS = { defined = true, undefined = true, none = true, ["nil"] = true }
+-- {{ missing | default("x") }} works in strict mode too
+local LENIENT_FILTERS = { default = true, d = true }
 
 function Compiler:expr(node)
   local t = node.type
@@ -80,7 +82,13 @@ function Compiler:expr(node)
     if self.filters[node.name] == nil then
       self:error(node, "unknown filter '%s'", node.name)
     end
-    local args = { self:expr(node.value) }
+    local value
+    if LENIENT_FILTERS[node.name] and node.value.type == "Name" then
+      value = ("ctx[%s]"):format(quote(node.value.name))
+    else
+      value = self:expr(node.value)
+    end
+    local args = { value }
     for _, a in ipairs(node.args) do args[#args + 1] = self:expr(a) end
     return ("_F[%s](%s)"):format(quote(node.name), table.concat(args, ", "))
   elseif t == "Test" then
@@ -236,13 +244,14 @@ function M.compile(ast, name, opts)
     block = nil,
   }, Compiler)
 
-  for i, line in ipairs(PRELUDE) do
+  for i, template_line in ipairs(PRELUDE) do
+    local code = template_line
     if i == 2 then
-      line = line:format(opts.strict and "attr_strict" or "attr")
+      code = code:format(opts.strict and "attr_strict" or "attr")
     elseif i == 3 then
-      line = line:format(opts.strict and "get_strict" or "get")
+      code = code:format(opts.strict and "get_strict" or "get")
     end
-    c:emit(line, nil)
+    c:emit(code, nil)
   end
 
   -- blocks, in a stable order
