@@ -393,7 +393,7 @@ function Parser:tag_for(s, tok)
   return node
 end
 
-function Parser:tag_set(s, tok)
+function Parser.tag_set(_, s, tok)
   local name = s:expect_var("a variable name")
   s:expect("=")
   local expr = parse_expression(s)
@@ -401,7 +401,7 @@ function Parser:tag_set(s, tok)
   return { type = "Set", name = name, expr = expr, line = tok.line }
 end
 
-function Parser:tag_include(s, tok)
+function Parser.tag_include(_, s, tok)
   local expr = parse_expression(s)
   s:expect_end()
   return { type = "Include", template = expr, line = tok.line }

@@ -214,7 +214,8 @@ describe("for loops", function()
   end)
 
   it("works with batch for grids", function()
-    assert.are.equal("12|34|5|", render("{% for row in xs | batch(2) %}{{ row | join }}|{% endfor %}", { xs = { 1, 2, 3, 4, 5 } }))
+    local src = "{% for row in xs | batch(2) %}{{ row | join }}|{% endfor %}"
+    assert.are.equal("12|34|5|", render(src, { xs = { 1, 2, 3, 4, 5 } }))
   end)
 end)
 

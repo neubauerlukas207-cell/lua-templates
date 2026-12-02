@@ -28,11 +28,11 @@ jobs:
           luarocks install busted 2.3.0-1
           luarocks install luacheck 1.2.0-1
 
-      - name: luacheck
-        run: luacheck src bin spec
-
       - name: Testy (busted)
         run: busted --output=gtest
+
+      - name: luacheck
+        run: luacheck src bin spec
 
       - name: Instalace přes LuaRocks
         run: |
