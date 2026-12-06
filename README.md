@@ -42,7 +42,7 @@ error: broken.html:3: unknown filter 'shout'
 ```
  zdroj šablony ──► Lexer ──► Parser ──► AST ──► Kompilátor ──► Lua kód ──► load() ──► funkce v cache
                     │          │                   │                                     │
-            text / {{ }} /   výrazy (Pratt),    řádky Lua kódu ↔ řádky šablony      render(data)
+            text / {{ }} /   výrazy (priority), řádky Lua kódu ↔ řádky šablony      render(data)
             {% %} / {# #}    příkazy, bloky     (mapa pro chybová hlášení)               │
                                                                                          ▼
                                                      runtime: escapování, scope, filtry, dědičnost
